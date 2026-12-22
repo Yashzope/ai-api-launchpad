@@ -1,11 +1,16 @@
+import os
+
+from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, status
 from pydantic import BaseModel, Field
+
+load_dotenv()
 
 app = FastAPI(title="AI API Launchpad")
 
 docs = {}
 next_id = 1
-API_KEY = "secret-key-123"
+API_KEY = os.getenv("API_KEY")
 
 
 class DocumentCreate(BaseModel):
@@ -19,6 +24,8 @@ class PredictRequest(BaseModel):
 
 
 def verify_api_key(x_api_key: str | None = Header(default=None)):
+    if not API_KEY:
+        raise HTTPException(status_code=500, detail="API_KEY not configured")
     if x_api_key != API_KEY:
         raise HTTPException(status_code=401, detail="unauthorized")
 
